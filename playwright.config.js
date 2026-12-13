@@ -34,7 +34,7 @@ export default defineConfig({
 
     /* By default, page.getByTestId() will locate elements based on the data-testid attribute. 
        Set the test id to use a custom data attribute for your tests.*/
-    testIdAttribute: 'data-test'
+    testIdAttribute: 'data-test',
   },
 
   /* Configure projects for major browsers */
@@ -82,4 +82,3 @@ export default defineConfig({
   //   reuseExistingServer: !process.env.CI,
   // },
 });
-
