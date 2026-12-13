@@ -1,11 +1,13 @@
 import { test, expect } from '@playwright/test';
+import { HomePage } from '../pages/HomePage.js'
 
 test('home page', async ({ page }) => {
-  await page.goto('/');
+  const homePage = new HomePage(page);
+  await homePage.open();
   await expect(page).toHaveTitle('Practice Software Testing - Toolshop - v5.0');
 
-  await expect(page.getByTestId(/^product-[A-Z0-9]+$/).first()).toBeVisible();
-  await expect(page.getByTestId(/^product-[A-Z0-9]+$/)).toHaveCount(9);
+  await expect(homePage.productCards.first()).toBeVisible();
+  await expect(homePage.productCards).toHaveCount(9);
 });
 
 test('click product card', async ({ page }) => {
