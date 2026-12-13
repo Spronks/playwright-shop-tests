@@ -1,22 +1,28 @@
 import { test, expect } from '@playwright/test';
-import { HomePage } from '../pages/HomePage.js'
+import { HomePage } from '../pages/HomePage.js';
+import { ProductPage } from '../pages/ProductPage.js';
 
 test('home page', async ({ page }) => {
   const homePage = new HomePage(page);
+  const title = 'Practice Software Testing - Toolshop - v5.0';
+  const totalCards = 9;
+
   await homePage.open();
-  await expect(page).toHaveTitle('Practice Software Testing - Toolshop - v5.0');
+  await expect(page).toHaveTitle(title);
 
   await expect(homePage.productCards.first()).toBeVisible();
-  await expect(homePage.productCards).toHaveCount(9);
+  await expect(homePage.productCards).toHaveCount(totalCards);
 });
 
 test('click product card', async ({ page }) => {
-  await page.goto('/');
+  const homePage = new HomePage(page);
+  const productPage = new ProductPage(page);
+  const cardIndex = 1;
 
-  const card = page.getByTestId(/^product-[A-Z0-9]+$/).nth(1);
-  const name = (await card.getByTestId('product-name').innerText()).trim();
+  await homePage.open();
+  const name = await homePage.getProductName(cardIndex);
 
-  await card.click();
+  await homePage.clickProduct(cardIndex);
   await expect(page).toHaveURL(/\/product\/[A-Z0-9]+$/);
-  await expect(page.getByTestId('product-name')).toHaveText(name);
+  await expect(productPage.productName).toHaveText(name);
 });
