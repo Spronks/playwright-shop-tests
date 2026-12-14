@@ -1,25 +1,25 @@
 # Playwright vs WebdriverIO
 
 Notes collected while building this framework with Playwright 1.66, coming from
-WebdriverIO. Written as I learn, so the list grows. 
+WebdriverIO. Written as I learn, so the list grows.
 
 ## Quick summary
 
-| Topic | Playwright | WebdriverIO |
-|---|---|---|
-| Browsers | Own patched builds of Chromium, Firefox, WebKit | Real browsers via the WebDriver standard |
-| Real Safari / iOS devices | Not supported (WebKit is close, not identical) | Supported (safaridriver, Appium) |
-| Native mobile apps | No | Yes, via Appium |
-| Cloud grids | Works on some, with more limits | Built around WebDriver and Appium, mature support |
-| Locators | Lazy recipes, searched on every use | Element objects tied to what was found |
-| Stale elements | Not possible by design | Possible; recent versions try to re-fetch |
-| Waiting | Actions auto-wait for actionability | Usually explicit waits (`waitForDisplayed`, ...) |
-| Assertions | Web-first, retrying (`expect(locator)`) | Retrying matchers in `expect-webdriverio` |
-| Test runner | Built in | Choose a framework (Mocha, Jasmine, Cucumber) |
-| Failure artifacts | Config options (screenshot, video, trace) | Hooks plus reporters you add |
-| Trace viewer | Built in | No direct equivalent |
-| Docker | One official image, one service | Typically several services (grid plus runner) |
-| Env config | `dotenv`, option `baseURL` | `dotenv`, option `baseUrl` |
+| Topic                     | Playwright                                      | WebdriverIO                                       |
+| ------------------------- | ----------------------------------------------- | ------------------------------------------------- |
+| Browsers                  | Own patched builds of Chromium, Firefox, WebKit | Real browsers via the WebDriver standard          |
+| Real Safari / iOS devices | Not supported (WebKit is close, not identical)  | Supported (safaridriver, Appium)                  |
+| Native mobile apps        | No                                              | Yes, via Appium                                   |
+| Cloud grids               | Works on some, with more limits                 | Built around WebDriver and Appium, mature support |
+| Locators                  | Lazy recipes, searched on every use             | Element objects tied to what was found            |
+| Stale elements            | Not possible by design                          | Possible; recent versions try to re-fetch         |
+| Waiting                   | Actions auto-wait for actionability             | Usually explicit waits (`waitForDisplayed`, ...)  |
+| Assertions                | Web-first, retrying (`expect(locator)`)         | Retrying matchers in `expect-webdriverio`         |
+| Test runner               | Built in                                        | Choose a framework (Mocha, Jasmine, Cucumber)     |
+| Failure artifacts         | Config options (screenshot, video, trace)       | Hooks plus reporters you add                      |
+| Trace viewer              | Built in                                        | No direct equivalent                              |
+| Docker                    | One official image, one service                 | Typically several services (grid plus runner)     |
+| Env config                | `dotenv`, option `baseURL`                      | `dotenv`, option `baseUrl`                        |
 
 ## 1. Browsers and where tests can run
 
@@ -124,7 +124,7 @@ The closest options are third-party services or a cloud grid's session recording
 
 **Retries:** I keep one retry on CI. A test that needs more than that is flaky
 and should be investigated, not retried harder. Playwright reports a test that
-fails and then passes on retry as *flaky* and keeps the first attempt's
+fails and then passes on retry as _flaky_ and keeps the first attempt's
 artifacts as evidence. WebdriverIO configures retries per spec file or per
 test (`specFileRetries`, `retries`).
 
