@@ -1,0 +1,11 @@
+FROM mcr.microsoft.com/playwright:v1.66.0-noble
+
+WORKDIR /app
+
+COPY package.json package-lock.json /app/
+
+RUN npm ci
+
+COPY . .
+
+CMD ["npx", "playwright", "test"]
