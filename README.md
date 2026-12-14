@@ -46,6 +46,18 @@ Developed on Node.js 26; any current LTS version should work.
 
 If a required variable is missing, the run stops at startup with an error naming it.
 
+## Run with Docker
+
+Requires Docker (Docker Desktop on macOS and Windows).
+
+```bash
+npm run test:docker
+```
+
+This builds the image from the official Playwright base image and runs the full suite in a container. The report and failure artifacts are written to `playwright-report/` and `test-results/` on your machine. Open the report with `npx playwright show-report`.
+
+The `.env` file is passed in at run time and is never baked into the image: `.dockerignore` excludes it from the build, and `docker-compose.yml` supplies it when the container starts.
+
 ## Scripts
 
 - `npm run lint`: checks the code with ESLint (including Playwright-specific rules)
@@ -59,3 +71,5 @@ If a required variable is missing, the run stops at startup with an error naming
 - `pages/`: page objects (`BasePage` with shared helpers, one class per page)
 - `tests/`: test specs
 - `config/`: environment configuration, validated at startup
+- `Dockerfile` and `docker-compose.yml`: containerized test run
+- `docs/`: notes, including [Playwright vs WebdriverIO](docs/playwright-vs-webdriverio.md)

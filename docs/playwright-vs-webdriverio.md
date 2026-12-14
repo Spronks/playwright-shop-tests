@@ -1,0 +1,149 @@
+# Playwright vs WebdriverIO
+
+Notes collected while building this framework with Playwright 1.66, coming from
+WebdriverIO. Written as I learn, so the list grows. 
+
+## Quick summary
+
+| Topic | Playwright | WebdriverIO |
+|---|---|---|
+| Browsers | Own patched builds of Chromium, Firefox, WebKit | Real browsers via the WebDriver standard |
+| Real Safari / iOS devices | Not supported (WebKit is close, not identical) | Supported (safaridriver, Appium) |
+| Native mobile apps | No | Yes, via Appium |
+| Cloud grids | Works on some, with more limits | Built around WebDriver and Appium, mature support |
+| Locators | Lazy recipes, searched on every use | Element objects tied to what was found |
+| Stale elements | Not possible by design | Possible; recent versions try to re-fetch |
+| Waiting | Actions auto-wait for actionability | Usually explicit waits (`waitForDisplayed`, ...) |
+| Assertions | Web-first, retrying (`expect(locator)`) | Retrying matchers in `expect-webdriverio` |
+| Test runner | Built in | Choose a framework (Mocha, Jasmine, Cucumber) |
+| Failure artifacts | Config options (screenshot, video, trace) | Hooks plus reporters you add |
+| Trace viewer | Built in | No direct equivalent |
+| Docker | One official image, one service | Typically several services (grid plus runner) |
+| Env config | `dotenv`, option `baseURL` | `dotenv`, option `baseUrl` |
+
+## 1. Browsers and where tests can run
+
+WebDriver is a W3C standard. Each vendor ships a driver (chromedriver,
+geckodriver, safaridriver) that controls the same browser build users install.
+Playwright instead ships patched builds of Chromium, Firefox and WebKit and
+controls them over its own protocol. That gives it extra power (auto-waiting,
+tracing, network control), but I'm testing a modified browser.
+
+- Playwright's "WebKit" uses Safari's rendering engine but isn't Safari.
+  Media and codec handling, some privacy and storage rules, and iOS quirks can differ.
+- Playwright can't drive real iOS Safari on a device. WebdriverIO with Appium can.
+- BrowserStack and Sauce Labs offer real Safari and real devices, built around
+  WebDriver and Appium. Playwright can run on some grids with more limits on
+  browser versions and devices.
+
+**I'd choose WebdriverIO when:** the project needs native mobile apps, tests on
+real Safari or real devices, or has a large existing WebdriverIO suite.
+
+## 2. Locators and stale elements
+
+**Playwright:** `page.getByTestId(...)` creates a locator, a stored recipe for
+finding elements. Nothing is searched until I act on it or assert on it, and
+the search runs again on every use. Re-renders can't break it.
+
+**WebdriverIO:** `await $('...')` runs the search immediately and returns an
+element object tied to the node it found. If the app re-renders and replaces
+that node, the object goes stale and the next command fails with
+`stale element reference`. Recent versions try to re-fetch automatically,
+but the re-found element may be a different one than I originally meant
+(for example, "the first card" after a re-sort).
+
+Example, on a sortable product list:
+
+```javascript
+// WebdriverIO
+const card = await $('[data-test^="product-"]');
+await $('[data-test="sort"]').selectByVisibleText('Name (Z - A)'); // list re-renders
+await card.click(); // stale: the original node no longer exists
+
+// Playwright
+const card = page.getByTestId(/^product-[A-Z0-9]+$/).first();
+await page.getByTestId('sort').selectOption('name,desc');
+await card.click(); // searched now: clicks whatever is first after the re-render
+```
+
+Caveat in both tools: "whatever matches now" can still be the wrong product.
+For a specific product, read its name first and locate it by name or text,
+not by position.
+
+## 3. Page objects
+
+Because a Playwright locator is lazy, it's safe to create locators in the
+page object constructor (`this.productCards = page.getByTestId(...)`).
+
+In WebdriverIO the convention is getters, so the lookup runs on each access
+and gives the same "fresh search every time" behaviour:
+
+```javascript
+get productCards() { return $$('[data-test^="product-"]'); }
+```
+
+Storing `$$(...)` once in a constructor risks reusing a stale result.
+
+## 4. Waiting and assertions
+
+- **Playwright:** actions (`click`, `fill`, ...) auto-wait until the element is
+  visible, enabled and stable. No explicit waits needed in most tests.
+- **WebdriverIO:** I usually add explicit waits such as `waitForDisplayed()` or
+  `waitForClickable()` before interacting.
+- **Assertions, both tools:** an assertion on a plain value runs once and never
+  retries. The retrying versions take the locator or element:
+  - Playwright: `await expect(locator).toHaveCount(9)`
+  - WebdriverIO: matchers from `expect-webdriverio` (`toBeDisplayed`, `toHaveText`, ...)
+- Reading values: `locator.innerText()` returns a Promise, so
+  `(await locator.innerText()).trim()`. It reads once and doesn't wait for the
+  text to be correct. Use `toHaveText` for the comparison itself.
+
+## 5. Config, environments and secrets
+
+Same pattern in both: `dotenv` loads `.env` into `process.env`, `.env` is
+git-ignored, `.env.example` documents the variables, and CI supplies real values
+as secrets. Differences are only naming and location:
+
+- Playwright: `baseURL` inside `use` in `playwright.config.js`
+- WebdriverIO: `baseUrl` in `wdio.conf.js`
+
+## 6. Failure artifacts, reporting and retries
+
+**Playwright:** a few options in `playwright.config.js`:
+screenshot, video and trace, kept only on failure, plus reporters
+(`list` and `html` with `open: 'never'`). No hooks and no extra packages.
+
+**WebdriverIO:** I'd write an `afterTest` hook that calls
+`browser.saveScreenshot(...)` on failure and install a reporter (spec, Allure)
+as a separate package.
+
+The trace viewer has no direct WebdriverIO equivalent that I know of. It
+records DOM snapshots before and after every action, network requests, console
+output and the source line, so a failure can be stepped through afterwards.
+The closest options are third-party services or a cloud grid's session recordings.
+
+**Retries:** I keep one retry on CI. A test that needs more than that is flaky
+and should be investigated, not retried harder. Playwright reports a test that
+fails and then passes on retry as *flaky* and keeps the first attempt's
+artifacts as evidence. WebdriverIO configures retries per spec file or per
+test (`specFileRetries`, `retries`).
+
+## 7. Test runner
+
+Playwright ships its own runner with parallelism, fixtures and projects.
+WebdriverIO is a framework around a runner I choose (Mocha, Jasmine or
+Cucumber), so there's more assembly up front and more flexibility.
+
+## 8. Docker
+
+Playwright publishes an official image with browsers and system dependencies
+included, so the whole setup is one service in `docker-compose.yml`. The image
+tag must match the installed Playwright version. A typical WebdriverIO Docker
+setup has several services: a Selenium hub, browser node containers and the
+test runner.
+
+## Still to add as I go
+
+- CI differences (GitHub Actions)
+- Fixtures vs hooks
+- What I find slower, harder or better after finishing this project
