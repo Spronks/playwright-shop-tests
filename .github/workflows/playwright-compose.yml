@@ -1,6 +1,6 @@
 name: Playwright (compose)
 
-on: 
+on:
   push:
     branches:
       - main
@@ -18,9 +18,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6.1.0
 
+      - name: Create .env from secrets
+        run: |
+          printf 'BASE_URL=%s\n' "$BASE_URL" > .env
+          printf 'USER_EMAIL=%s\n' "$BUSER_EMAIL" >> .env
+          printf 'USER_PASSWORD=%s\n' "$USER_PASSWORD" > .env
+
       - name: Run compose
         run: docker compose up --build --exit-code-from tests
-      
+
       - name: Upload artifacts
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
