@@ -18,7 +18,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6.1.0
 
-      - name: Setup Node.js environment
+      - name: Setup Node.js environments
         uses: actions/setup-node@v7.2.0
         with:
           node-version: 26
@@ -43,7 +43,7 @@ jobs:
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-artifacts
+          name: playwright-artifacts-runner
           path: |
             playwright-report/
             test-results/
