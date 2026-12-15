@@ -1,10 +1,10 @@
 name: Playwright (compose)
 
-on:
+on: 
   push:
     branches:
       - main
-    workflow_dispatch:
+  workflow_dispatch:
 
 jobs:
   test:
@@ -21,12 +21,17 @@ jobs:
       - name: Create .env from secrets
         run: |
           printf 'BASE_URL=%s\n' "$BASE_URL" > .env
-          printf 'USER_EMAIL=%s\n' "$BUSER_EMAIL" >> .env
-          printf 'USER_PASSWORD=%s\n' "$USER_PASSWORD" > .env
+          printf 'USER_EMAIL=%s\n' "$USER_EMAIL" >> .env
+          printf 'USER_PASSWORD=%s\n' "$USER_PASSWORD" >> .env
 
+      - name: Check .env shape
+        run: |
+          wc -l .env
+          cut -d= -f1 .env
+          
       - name: Run compose
         run: docker compose up --build --exit-code-from tests
-
+      
       - name: Upload artifacts
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
