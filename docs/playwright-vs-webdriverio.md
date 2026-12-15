@@ -5,21 +5,22 @@ WebdriverIO. Written as I learn, so the list grows.
 
 ## Quick summary
 
-| Topic                     | Playwright                                      | WebdriverIO                                       |
-| ------------------------- | ----------------------------------------------- | ------------------------------------------------- |
-| Browsers                  | Own patched builds of Chromium, Firefox, WebKit | Real browsers via the WebDriver standard          |
-| Real Safari / iOS devices | Not supported (WebKit is close, not identical)  | Supported (safaridriver, Appium)                  |
-| Native mobile apps        | No                                              | Yes, via Appium                                   |
-| Cloud grids               | Works on some, with more limits                 | Built around WebDriver and Appium, mature support |
-| Locators                  | Lazy recipes, searched on every use             | Element objects tied to what was found            |
-| Stale elements            | Not possible by design                          | Possible; recent versions try to re-fetch         |
-| Waiting                   | Actions auto-wait for actionability             | Usually explicit waits (`waitForDisplayed`, ...)  |
-| Assertions                | Web-first, retrying (`expect(locator)`)         | Retrying matchers in `expect-webdriverio`         |
-| Test runner               | Built in                                        | Choose a framework (Mocha, Jasmine, Cucumber)     |
-| Failure artifacts         | Config options (screenshot, video, trace)       | Hooks plus reporters you add                      |
-| Trace viewer              | Built in                                        | No direct equivalent                              |
-| Docker                    | One official image, one service                 | Typically several services (grid plus runner)     |
-| Env config                | `dotenv`, option `baseURL`                      | `dotenv`, option `baseUrl`                        |
+| Topic                     | Playwright                                        | WebdriverIO                                       |
+| ------------------------- | ------------------------------------------------- | ------------------------------------------------- |
+| Browsers                  | Patched Chromium, Firefox, WebKit (+ Chrome/Edge) | Real browsers via WebDriver & WebDriver BiDi      |
+| Real Safari / iOS devices | Not supported (WebKit is close, not identical)    | Supported (`safaridriver`, Appium)                |
+| Native mobile apps        | No                                                | Yes, via Appium                                   |
+| Cloud grids               | Works on major grids, with more limits            | Built around WebDriver and Appium, mature support |
+| Locators                  | Lazy recipes, re-queried on every action          | Lazy `$` chainables; `$$` resolves element refs   |
+| Stale elements            | Not possible by design                            | Possible on `$$` refs (auto-refetches on retry)   |
+| Waiting                   | Full actionability checks (visible, stable, hit)  | Auto-waits for existence; explicit for state      |
+| Assertions                | Web-first, retrying (`expect(locator)`)           | Retrying matchers in `expect-webdriverio`         |
+| Test runner               | Built in                                          | Pluggable (Mocha, Jasmine, Cucumber)              |
+| Failure artifacts         | Built-in config (screenshot, video, trace)        | Hooks plus reporters/services you add             |
+| Trace viewer              | Built in                                          | No direct equivalent                              |
+| Docker                    | One official image, one service                   | Single container or multi-service Selenium Grid   |
+| Env config                | `dotenv`, option `baseURL`                        | `dotenv`, option `baseUrl`                        |
+| CI browsers               | `install --with-deps` or Playwright image         | Runner's preinstalled or auto-fetched builds      |
 
 ## 1. Browsers and where tests can run
 
@@ -142,8 +143,35 @@ tag must match the installed Playwright version. A typical WebdriverIO Docker
 setup has several services: a Selenium hub, browser node containers and the
 test runner.
 
+## 9. CI (GitHub Actions)
+
+Built two workflows for the same suite: one runs Playwright directly on the runner,
+one runs the job inside the official Playwright image. Rough timings from one run
+each: total 1m05 vs 1m08, so no meaningful difference. The setup time moves from
+the browser install (runner) to the image pull (container).
+
+- **Browsers & Drivers:** Playwright pins and requires its own patched browser builds,
+  so a standard CI runner needs `npx playwright install --with-deps` on every run (or `install-deps` when restoring `~/.cache/ms-playwright`), unless you use Microsoft's pre-baked Playwright Docker image.
+  WebdriverIO (v8.14+) automatically manages matching drivers and can use the stock runner's pre-installed Chrome and Firefox—or auto-download pinned `Chrome for Testing` builds—giving faster cold starts at the risk of runner image browser updates introducing unexpected drift.
+- **Container jobs:** with Playwright the image is the easy way to get the browsers.
+  The cost was a CI-only workaround: Firefox refuses to start as root when `HOME` belongs
+  to another user, so the job needs `HOME=/root`. A WebdriverIO workflow on the stock
+  runner never meets this, because it uses the runner's own browsers and user.
+- **Version in two places:** a container job repeats the Playwright version in the
+  workflow's image tag, in the Dockerfile and in `package.json`. All three have to match.
+  WebdriverIO has no such coupling for browsers on the stock runner.
+- **Same in both tools:** `actions/checkout`, `setup-node` with npm caching, `npm ci`,
+  secrets and variables passed as environment variables to the job, artifact upload with
+  `retention-days`, and lint and format steps before the tests.
+- **Retries:** GitHub sets `CI=true`, and Playwright's starter config already uses
+  `retries: process.env.CI ? 1 : 0`, so CI retries work out of the box.
+  WebdriverIO defaults to `0` retries everywhere (`specFileRetries` or framework
+  `retries` in `wdio.conf.js`), unless you add the `process.env.CI` check yourself.
+- **Artifacts:** Playwright's HTML report and traces are written by config options, so
+  the workflow only uploads folders. With WebdriverIO the workflow would also depend on
+  whichever reporter and screenshot hook I set up.
+
 ## Still to add as I go
 
-- CI differences (GitHub Actions)
 - Fixtures vs hooks
 - What I find slower, harder or better after finishing this project
