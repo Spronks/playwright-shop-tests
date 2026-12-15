@@ -1,0 +1,32 @@
+name: Playwright (compose)
+
+on: 
+  push:
+    branches:
+      - main
+    workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BASE_URL: ${{ vars.BASE_URL }}
+      USER_EMAIL: ${{ secrets.USER_EMAIL }}
+      USER_PASSWORD: ${{ secrets.USER_PASSWORD }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.1.0
+
+      - name: Run compose
+        run: docker compose up --build --exit-code-from tests
+      
+      - name: Upload artifacts
+        if: ${{ !cancelled }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-artifacts-compose
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
