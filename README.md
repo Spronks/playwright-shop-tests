@@ -58,6 +58,41 @@ This builds the image from the official Playwright base image and runs the full 
 
 The `.env` file is passed in at run time and is never baked into the image: `.dockerignore` excludes it from the build, and `docker-compose.yml` supplies it when the container starts.
 
+## CI (GitHub Actions)
+
+Three workflows run the same suite in different ways. Only the first runs automatically.
+
+| Workflow | File | Runs on | How it runs the tests |
+|---|---|---|---|
+| Playwright (runner) | `playwright-runner.yml` | Push to `main`, manual | Directly on the GitHub Ubuntu runner: Node setup, `npm ci`, browser install, lint, format check, tests |
+| Playwright (job container) | `playwright-container.yml` | Manual only | The job runs inside the official Playwright image, so no browser install step |
+| Playwright (compose) | `playwright-compose.yml` | Manual only | Builds this repo's Dockerfile and runs `docker compose`, the same way as `npm run test:docker` |
+
+**Why the runner workflow is the main one:** run times were close and varied too much
+between runs to rank them, so I picked the simplest setup, with the fewest moving parts
+and no CI-only workarounds. The other two are kept as working examples. The full
+comparison is in [docs/playwright-vs-webdriverio.md](docs/playwright-vs-webdriverio.md).
+
+**Configuration** (repository settings, under Settings, then Secrets and variables, then Actions):
+
+- Variable: `BASE_URL`
+- Secrets: `USER_EMAIL`, `USER_PASSWORD`
+
+The same names as in `.env.example`. If one is missing, the run stops at startup with
+an error naming it.
+
+**Running a workflow manually:** open the Actions tab, choose the workflow, then
+Run workflow.
+
+**Artifacts:** every run uploads the HTML report and the failure artifacts (screenshots,
+traces, videos) as `playwright-artifacts` (`-container` and `-compose` suffixes for the other two), kept for 7 days. Download
+the artifact from the bottom of the run page and open the report with
+`npx playwright show-report <folder>`.
+
+**Retries:** CI retries a failed test once. A test that only passes on retry is reported
+as flaky and should be investigated.
+
+
 ## Scripts
 
 - `npm run lint`: checks the code with ESLint (including Playwright-specific rules)
