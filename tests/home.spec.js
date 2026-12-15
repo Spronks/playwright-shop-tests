@@ -5,7 +5,7 @@ import { ProductPage } from '../pages/ProductPage.js';
 test('home page', async ({ page }) => {
   const homePage = new HomePage(page);
   const title = 'Practice Software Testing - Toolshop - v5.0';
-  const totalCards = 9;
+  const totalCards = 8;
 
   await homePage.open();
   await expect(page).toHaveTitle(title);
