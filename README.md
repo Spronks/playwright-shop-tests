@@ -64,9 +64,16 @@ Three workflows run the same suite in different ways. Only the first runs automa
 
 | Workflow                   | File                       | Runs on                | How it runs the tests                                                                                  |
 | -------------------------- | -------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------ |
-| Playwright (runner)        | `playwright-runner.yml`    | Push to `main`, manual | Directly on the GitHub Ubuntu runner: Node setup, `npm ci`, browser install, lint, format check, tests |
+| Playwright (runner)        | `playwright-runner.yml`    | Pull requests to main, push to `main`, manual | Directly on the GitHub Ubuntu runner: Node setup, `npm ci`, browser install, lint, format check, smoke tests only |
 | Playwright (job container) | `playwright-container.yml` | Manual only            | The job runs inside the official Playwright image, so no browser install step                          |
 | Playwright (compose)       | `playwright-compose.yml`   | Manual only            | Builds this repo's Dockerfile and runs `docker compose`, the same way as `npm run test:docker`         |
+| Playwright (nightly full suite) | `playwright-nightly.yml` | Daily at 21:00 UTC, manual | Same setup as the runner workflow, but runs the full suite |
+
+**Tags:** tests are tagged `@smoke` (critical checks, run on every push and pull request)
+or `@regression` (everything else). The nightly workflow runs all of them.
+
+**Branch protection:** `main` requires a pull request and a passing `smoke-and-lint` check
+before merging.
 
 **Why the runner workflow is the main one:** run times were close and varied too much
 between runs to rank them, so I picked the simplest setup, with the fewest moving parts
@@ -99,6 +106,8 @@ as flaky and should be investigated.
 - `npm run format`: rewrites files with Prettier
 - `npm run format:check`: fails if any file isn't formatted, without changing anything
 - `npm run verify`: runs lint, format check and the tests in one go
+- `npm run test:smoke`: runs only the tests tagged `@smoke`
+- `npm run test:regression`: runs only the tests tagged `@regression`
 
 ## Project structure
 

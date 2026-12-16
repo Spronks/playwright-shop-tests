@@ -171,6 +171,13 @@ the browser install (runner) to the image pull (container).
   the workflow only uploads folders. With WebdriverIO the workflow would also depend on
   whichever reporter and screenshot hook I set up.
 
+## 10. Tags and test selection
+
+- **Playwright:** tags are built in (`test('...', { tag: '@smoke' }, ...)`), filtered
+  with `--grep` and `--grep-invert`, and `--list` shows what a filter would run.
+- **WebdriverIO:** no built-in tag concept . Common options: Mocha's grep on test titles,
+  Cucumber tags, or named `suites` in `wdio.conf.js` that map to spec files.
+
 ## Still to add as I go
 
 - Fixtures vs hooks
