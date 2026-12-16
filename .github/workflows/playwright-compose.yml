@@ -2,8 +2,8 @@ name: Playwright (compose)
 
 on:
   #push:
-    #branches:
-      #- main
+  #branches:
+  #- main
   workflow_dispatch:
 
 jobs:

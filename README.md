@@ -62,11 +62,11 @@ The `.env` file is passed in at run time and is never baked into the image: `.do
 
 Three workflows run the same suite in different ways. Only the first runs automatically.
 
-| Workflow | File | Runs on | How it runs the tests |
-|---|---|---|---|
-| Playwright (runner) | `playwright-runner.yml` | Push to `main`, manual | Directly on the GitHub Ubuntu runner: Node setup, `npm ci`, browser install, lint, format check, tests |
-| Playwright (job container) | `playwright-container.yml` | Manual only | The job runs inside the official Playwright image, so no browser install step |
-| Playwright (compose) | `playwright-compose.yml` | Manual only | Builds this repo's Dockerfile and runs `docker compose`, the same way as `npm run test:docker` |
+| Workflow                   | File                       | Runs on                | How it runs the tests                                                                                  |
+| -------------------------- | -------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------ |
+| Playwright (runner)        | `playwright-runner.yml`    | Push to `main`, manual | Directly on the GitHub Ubuntu runner: Node setup, `npm ci`, browser install, lint, format check, tests |
+| Playwright (job container) | `playwright-container.yml` | Manual only            | The job runs inside the official Playwright image, so no browser install step                          |
+| Playwright (compose)       | `playwright-compose.yml`   | Manual only            | Builds this repo's Dockerfile and runs `docker compose`, the same way as `npm run test:docker`         |
 
 **Why the runner workflow is the main one:** run times were close and varied too much
 between runs to rank them, so I picked the simplest setup, with the fewest moving parts
@@ -91,7 +91,6 @@ the artifact from the bottom of the run page and open the report with
 
 **Retries:** CI retries a failed test once. A test that only passes on retry is reported
 as flaky and should be investigated.
-
 
 ## Scripts
 

@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { HomePage } from '../pages/HomePage.js';
 import { ProductPage } from '../pages/ProductPage.js';
 
-test('home page', async ({ page }) => {
+test('home page', { tag: '@smoke' }, async ({ page }) => {
   const homePage = new HomePage(page);
   const title = 'Practice Software Testing - Toolshop - v5.0';
   const totalCards = 9;
@@ -14,7 +14,7 @@ test('home page', async ({ page }) => {
   await expect(homePage.productCards).toHaveCount(totalCards);
 });
 
-test('click product card', async ({ page }) => {
+test('click product card', { tag: '@regression' }, async ({ page }) => {
   const homePage = new HomePage(page);
   const productPage = new ProductPage(page);
   const cardIndex = 1;
