@@ -145,31 +145,44 @@ test runner.
 
 ## 9. CI (GitHub Actions)
 
-Built two workflows for the same suite: one runs Playwright directly on the runner,
-one runs the job inside the official Playwright image. Rough timings from one run
-each: total 1m05 vs 1m08, so no meaningful difference. The setup time moves from
-the browser install (runner) to the image pull (container).
+Built three workflows for the same suite: Playwright directly on the runner (A),
+the job inside the official Playwright image (B1), and the project's own Dockerfile
+through compose (B2). Run times were close and varied too much between runs to rank
+them (roughly 1m05 for A and 1m08 for B1), so the choice rests on the other
+differences. A is the main workflow; B1 and B2 are manual-only. A separate nightly
+workflow runs the full suite.
 
-- **Browsers & Drivers:** Playwright pins and requires its own patched browser builds,
-  so a standard CI runner needs `npx playwright install --with-deps` on every run (or `install-deps` when restoring `~/.cache/ms-playwright`), unless you use Microsoft's pre-baked Playwright Docker image.
-  WebdriverIO (v8.14+) automatically manages matching drivers and can use the stock runner's pre-installed Chrome and Firefox—or auto-download pinned `Chrome for Testing` builds—giving faster cold starts at the risk of runner image browser updates introducing unexpected drift.
+- **Browsers & drivers:** Playwright pins and requires its own patched browser builds,
+  so a standard CI runner needs `npx playwright install --with-deps` on every run
+  (or `install-deps` when the browsers are restored from the `~/.cache/ms-playwright`
+  cache), unless you use Microsoft's pre-baked Playwright image.
+  WebdriverIO (v8.14+) manages matching drivers automatically: if you omit browserVersion, it uses the runner's preinstalled Chrome/Firefox and only fetches the matching driver (giving faster cold starts, at the risk of runner image updates shifting the browser version); if you set browserVersion, it ignores preinstalled browsers and downloads a pinned Chrome for Testing (or Firefox) build via @puppeteer/browsers.
 - **Container jobs:** with Playwright the image is the easy way to get the browsers.
   The cost was a CI-only workaround: Firefox refuses to start as root when `HOME` belongs
   to another user, so the job needs `HOME=/root`. A WebdriverIO workflow on the stock
   runner never meets this, because it uses the runner's own browsers and user.
-- **Version in two places:** a container job repeats the Playwright version in the
+- **Version in several places:** a container job repeats the Playwright version in the
   workflow's image tag, in the Dockerfile and in `package.json`. All three have to match.
   WebdriverIO has no such coupling for browsers on the stock runner.
 - **Same in both tools:** `actions/checkout`, `setup-node` with npm caching, `npm ci`,
   secrets and variables passed as environment variables to the job, artifact upload with
   `retention-days`, and lint and format steps before the tests.
-- **Retries:** GitHub sets `CI=true`, and Playwright's starter config already uses
-  `retries: process.env.CI ? 1 : 0`, so CI retries work out of the box.
-  WebdriverIO defaults to `0` retries everywhere (`specFileRetries` or framework
-  `retries` in `wdio.conf.js`), unless you add the `process.env.CI` check yourself.
+- **Retries:** GitHub sets `CI=true`. Playwright's generated config reads it out of the box
+  (`retries: process.env.CI ? 2 : 0`), which I lowered it to 1. WebdriverIO retries default to 0 when omitted, so you add the `process.env.CI` check manually in `wdio.conf.js`-
+  either via `specFileRetries` (returns the entire spec file in a new browser session) or framework options like `mochaOpts.retries` (reruns individual tests/scenarios in the existing session).
 - **Artifacts:** Playwright's HTML report and traces are written by config options, so
   the workflow only uploads folders. With WebdriverIO the workflow would also depend on
   whichever reporter and screenshot hook I set up.
+- **Schedule and gating (not tool-specific):** the nightly full-suite run uses a `schedule`
+  trigger (cron, in UTC), and merging into `main` requires the `smoke-and-lint` check to
+  pass. Both are GitHub features, so they would work the same way with WebdriverIO.
+
+## 10. Tags and test selection
+
+- **Playwright:** tags are built in (`test('...', { tag: '@smoke' }, ...)`), filtered
+  with `--grep` and `--grep-invert`, and `--list` shows what a filter would run.
+- **WebdriverIO:** no built-in tag concept . Common options: Mocha's grep on test titles,
+  Cucumber tags, or named `suites` in `wdio.conf.js` that map to spec files.
 
 ## Still to add as I go
 
