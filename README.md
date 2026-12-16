@@ -114,7 +114,7 @@ To see which tests a filter selects without running them, add `--list`
 (the `--` passes the flag through npm to Playwright):
 
 ```bash
-npm run test:smoke -- --list or 
+npm run test:smoke -- --list or
 npx playwright test --list --grep @smoke
 ```
 
