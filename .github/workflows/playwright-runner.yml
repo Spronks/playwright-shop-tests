@@ -1,6 +1,9 @@
 name: Playwright (runner)
 
 on:
+  pull_request:
+    branches:
+      - main
   push:
     branches:
       - main
@@ -8,6 +11,7 @@ on:
 
 jobs:
   test:
+    name: smoke-and-lint
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
