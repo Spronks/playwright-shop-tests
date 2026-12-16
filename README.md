@@ -106,8 +106,17 @@ as flaky and should be investigated.
 - `npm run format`: rewrites files with Prettier
 - `npm run format:check`: fails if any file isn't formatted, without changing anything
 - `npm run verify`: runs lint, format check and the tests in one go
+- `npm run test:docker`: runs the suite in a container with Docker Compose
 - `npm run test:smoke`: runs only the tests tagged `@smoke`
 - `npm run test:regression`: runs only the tests tagged `@regression`
+
+To see which tests a filter selects without running them, add `--list`
+(the `--` passes the flag through npm to Playwright):
+
+```bash
+npm run test:smoke -- --list or 
+npx playwright test --list --grep @smoke
+```
 
 ## Project structure
 
