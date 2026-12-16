@@ -62,12 +62,12 @@ The `.env` file is passed in at run time and is never baked into the image: `.do
 
 Three workflows run the same suite in different ways. Only the first runs automatically.
 
-| Workflow                   | File                       | Runs on                | How it runs the tests                                                                                  |
-| -------------------------- | -------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------ |
-| Playwright (runner)        | `playwright-runner.yml`    | Pull requests to main, push to `main`, manual | Directly on the GitHub Ubuntu runner: Node setup, `npm ci`, browser install, lint, format check, smoke tests only |
-| Playwright (job container) | `playwright-container.yml` | Manual only            | The job runs inside the official Playwright image, so no browser install step                          |
-| Playwright (compose)       | `playwright-compose.yml`   | Manual only            | Builds this repo's Dockerfile and runs `docker compose`, the same way as `npm run test:docker`         |
-| Playwright (nightly full suite) | `playwright-nightly.yml` | Daily at 21:00 UTC, manual | Same setup as the runner workflow, but runs the full suite |
+| Workflow                        | File                       | Runs on                                       | How it runs the tests                                                                                             |
+| ------------------------------- | -------------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Playwright (runner)             | `playwright-runner.yml`    | Pull requests to main, push to `main`, manual | Directly on the GitHub Ubuntu runner: Node setup, `npm ci`, browser install, lint, format check, smoke tests only |
+| Playwright (job container)      | `playwright-container.yml` | Manual only                                   | The job runs inside the official Playwright image, so no browser install step                                     |
+| Playwright (compose)            | `playwright-compose.yml`   | Manual only                                   | Builds this repo's Dockerfile and runs `docker compose`, the same way as `npm run test:docker`                    |
+| Playwright (nightly full suite) | `playwright-nightly.yml`   | Daily at 21:00 UTC, manual                    | Same setup as the runner workflow, but runs the full suite                                                        |
 
 **Tags:** tests are tagged `@smoke` (critical checks, run on every push and pull request)
 or `@regression` (everything else). The nightly workflow runs all of them.
