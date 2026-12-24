@@ -125,3 +125,4 @@ npx playwright test --list --grep @smoke
 - `config/`: environment configuration, validated at startup
 - `Dockerfile` and `docker-compose.yml`: containerized test run
 - `docs/`: notes, including [Playwright vs WebdriverIO](docs/playwright-vs-webdriverio.md)
+- `components/`: reusable UI parts that appear on several pages (the navbar), composed into pages instead of inherited
