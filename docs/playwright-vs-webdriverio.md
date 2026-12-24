@@ -46,6 +46,10 @@ real Safari or real devices, or has a large existing WebdriverIO suite.
 finding elements. Nothing is searched until I act on it or assert on it, and
 the search runs again on every use. Re-renders can't break it.
 
+To explore a page quickly you can run:
+`npx playwright codegen https://practicesoftwaretesting.com`,
+which shows the locator Playwright would pick for anything you click.
+
 **WebdriverIO:** `await $('...')` runs the search immediately and returns an
 element object tied to the node it found. If the app re-renders and replaces
 that node, the object goes stale and the next command fails with
