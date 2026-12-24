@@ -8,6 +8,7 @@ const fullName = 'Bob Smith';
 const firstName = 'Bob';
 const lastName = 'Smith';
 
+test.skip(!!process.env.CI, 'Login page is behind bot verification on CI runners');
 test(
   'Log in with the test customer and land on the account page',
   { tag: '@smoke' },
