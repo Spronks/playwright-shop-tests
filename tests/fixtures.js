@@ -37,7 +37,7 @@ export const test = base.extend({
       data: { email: env.userEmail, password: env.userPassword },
     });
     if (!response.ok()) {
-      throw new Error(`Login failed with error ${response.status}`);
+      throw new Error(`Login failed with error ${response.status()}`);
     }
 
     const { access_token: accessToken } = await response.json();
