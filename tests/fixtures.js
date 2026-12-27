@@ -5,6 +5,7 @@ import { CartPage } from '../pages/CartPage.js';
 import { Navbar } from '../components/Navbar.js';
 import { LoginPage } from '../pages/LoginPage.js';
 import { ProfilePage } from '../pages/ProfilePage.js';
+import { env } from '../config/env.js';
 
 export const test = base.extend({
   homePage: async ({ page }, use) => {
@@ -30,6 +31,23 @@ export const test = base.extend({
   profilePage: async ({ page }, use) => {
     const profilePage = new ProfilePage(page);
     await use(profilePage);
+  },
+  loggedInPage: async ({ page, request }, use) => {
+    const response = await request.post(`${env.apiURL}/users/login`, {
+      data: { email: env.userEmail, password: env.userPassword },
+    });
+    if (!response.ok()) {
+      throw new Error(`Login failed with error ${response.status}`);
+    }
+
+    const { access_token: accessToken } = await response.json();
+
+    await page.addInitScript((token) => {
+      // eslint-disable-next-line no-undef
+      window.localStorage.setItem('auth-token', token);
+    }, accessToken);
+
+    await use(page);
   },
 });
 

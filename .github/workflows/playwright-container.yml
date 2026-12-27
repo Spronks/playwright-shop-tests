@@ -15,6 +15,7 @@ jobs:
     env:
       HOME: /root
       BASE_URL: ${{ vars.BASE_URL }}
+      API_URL: ${{ vars.API_URL  }}
       USER_EMAIL: ${{ secrets.USER_EMAIL }}
       USER_PASSWORD: ${{ secrets.USER_PASSWORD }}
     steps:
