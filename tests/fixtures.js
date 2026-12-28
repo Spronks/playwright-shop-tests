@@ -49,6 +49,50 @@ export const test = base.extend({
 
     await use(page);
   },
+  cartWithProduct: async ({ page, request }, use) => {
+    const product = 'Bolt Cutters';
+    const searchProductRes = await request.fetch(`${env.apiURL}/products/search`, {
+      method: 'QUERY',
+      data: { q: product },
+    });
+
+    if (!searchProductRes.ok()) {
+      throw new Error(`Error ${searchProductRes.status()} while searching for product`);
+    }
+
+    const { data } = await searchProductRes.json();
+    const matchedProduct = data.find((el) => el.name === product);
+    if (!matchedProduct) {
+      throw new Error(`Error product not found`);
+    }
+
+    const response = await request.post(`${env.apiURL}/carts`, {
+      data: {},
+    });
+    if (!response.ok()) {
+      throw new Error(`Error ${response.status()} in creating the cart`);
+    }
+    const { id: cartId } = await response.json();
+
+    const response2 = await request.post(`${env.apiURL}/carts/${cartId}`, {
+      data: { product_id: matchedProduct.id, quantity: 1 },
+    });
+    if (!response2.ok()) {
+      throw new Error(`Error ${response2.status()} while adding to the cart`);
+    }
+
+    await page.addInitScript(
+      ({ cartId, quantity }) => {
+        // eslint-disable-next-line no-undef
+        window.sessionStorage.setItem('cart_id', cartId);
+        // eslint-disable-next-line no-undef
+        window.sessionStorage.setItem('cart_quantity', String(quantity));
+      },
+      { cartId, quantity: 1 },
+    );
+
+    await use(page);
+  },
 });
 
 export { expect };

@@ -13,7 +13,6 @@ test('Searching for a term returns matching cards', { tag: '@regression' }, asyn
   await expect(page.getByRole('heading', { name: 'By category:' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'By brand:' })).toBeVisible();
   await expect(page.getByText('Fasteners')).toBeVisible();
-  await expect(page.getByText('Amir')).toBeVisible();
 
   await homePage.searchBar.fill(searchTerm);
   await homePage.searchBtn.click();

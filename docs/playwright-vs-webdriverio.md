@@ -188,7 +188,14 @@ workflow runs the full suite.
 - **WebdriverIO:** no built-in tag concept . Common options: Mocha's grep on test titles,
   Cucumber tags, or named `suites` in `wdio.conf.js` that map to spec files.
 
-## Still to add as I go
+## 11. Fixtures vs hooks
 
-- Fixtures vs hooks
-- What I find slower, harder or better after finishing this project
+- **Playwright:** Fixtures combine setup and teardown (via `use`), are requested by name,
+  are lazy, and can depend on other fixtures. Default scope is `test` (with `worker` scope
+  available); `test.beforeEach`/`afterEach` still exist for one-off logic. Includes the
+  built-in `request` fixture for API calls.
+- **WebdriverIO:** Setup mainly uses hooks (`before`, `beforeEach`, `afterEach`) scoped to
+  suites/files, often passing data via variables or `browser` state. No built-in API request fixture—typically uses `fetch`/`axios`/an HTTP client.
+- **Running code in the browser:** `page.addInitScript` and `page.evaluate` accept a
+  function plus **one** serializable argument. `browser.execute(fn, ...args)` accepts
+  **multiple** (`...args`) serializable arguments.
