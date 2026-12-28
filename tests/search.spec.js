@@ -6,6 +6,14 @@ test('Searching for a term returns matching cards', { tag: '@regression' }, asyn
   const searchTerm = 'Hammer';
 
   await homePage.open();
+
+  // Firefox issue
+  // On slow Firefox/CI, the app hasn't finished building its sidebar when
+  // the test fills the box and clicks.
+  await expect(page.getByRole('heading', { name: 'By category:' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'By brand:' })).toBeVisible();
+  await expect(page.getByText('Fasteners')).toBeVisible();
+
   await homePage.searchBar.fill(searchTerm);
   await homePage.searchBtn.click();
 

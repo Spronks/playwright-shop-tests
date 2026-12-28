@@ -1,6 +1,6 @@
 import { test, expect } from './fixtures.js';
 
-const product = 'Claw Hammer';
+const product = 'Bolt Cutters';
 const quantity = '1';
 
 test('add to cart', { tag: '@smoke' }, async ({ homePage, productPage, navbar }) => {
@@ -15,12 +15,9 @@ test('add to cart', { tag: '@smoke' }, async ({ homePage, productPage, navbar })
 test(
   'cart contents',
   { tag: '@regression' },
-  async ({ homePage, productPage, navbar, cartPage }) => {
+  // eslint-disable-next-line no-unused-vars
+  async ({ homePage, navbar, cartPage, cartWithProduct }) => {
     await homePage.open();
-    await homePage.clickProductByName(product);
-
-    await productPage.addToCartBtn.click();
-    await expect(productPage.alert).toBeVisible();
 
     await expect(navbar.cartQuantity).toHaveText(quantity);
     await navbar.goToCart();

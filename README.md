@@ -82,7 +82,7 @@ comparison is in [docs/playwright-vs-webdriverio.md](docs/playwright-vs-webdrive
 
 **Configuration** (repository settings, under Settings, then Secrets and variables, then Actions):
 
-- Variable: `BASE_URL`
+- Variable: `BASE_URL`, `API_URL`
 - Secrets: `USER_EMAIL`, `USER_PASSWORD`
 
 The same names as in `.env.example`. If one is missing, the run stops at startup with
@@ -98,6 +98,8 @@ the artifact from the bottom of the run page and open the report with
 
 **Retries:** CI retries a failed test once. A test that only passes on retry is reported
 as flaky and should be investigated.
+
+The UI login tests are skipped on CI because the site puts bot verification in front of the login page. Everything else logs in through the API, which works from CI.
 
 ## Scripts
 
@@ -126,3 +128,4 @@ npx playwright test --list --grep @smoke
 - `Dockerfile` and `docker-compose.yml`: containerized test run
 - `docs/`: notes, including [Playwright vs WebdriverIO](docs/playwright-vs-webdriverio.md)
 - `components/`: reusable UI parts that appear on several pages (the navbar), composed into pages instead of inherited
+- `tests/fixtures.js`: custom fixtures (page objects, a page logged in through the API, a cart created through the API)
