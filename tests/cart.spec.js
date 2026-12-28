@@ -15,6 +15,7 @@ test('add to cart', { tag: '@smoke' }, async ({ homePage, productPage, navbar })
 test(
   'cart contents',
   { tag: '@regression' },
+  // eslint-disable-next-line no-unused-vars
   async ({ homePage, navbar, cartPage, cartWithProduct }) => {
     await homePage.open();
 
