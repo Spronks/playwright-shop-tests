@@ -106,20 +106,6 @@ npx playwright test --list --grep @smoke
 └── docker-compose.yml
 ```
 
-How the layers fit together:
-
-```mermaid
-flowchart TD
-  UI[UI specs] --> F[fixtures.js]
-  APIS[API specs] --> C[ShopApi client]
-  F --> PO[Page objects and components]
-  F --> C
-  PO --> B[Browser tab]
-  B --> APP[Web app]
-  APP --> BE[API]
-  C --> BE
-```
-
 ## CI (GitHub Actions)
 
 Four workflows run the same suite in different ways. The runner workflow runs on every pull
