@@ -49,16 +49,24 @@ export default defineConfig({
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
+      testIgnore: '*.api.spec.js',
     },
 
     {
       name: 'firefox',
       use: { ...devices['Desktop Firefox'] },
+      testIgnore: '*.api.spec.js',
     },
 
     {
       name: 'webkit',
       use: { ...devices['Desktop Safari'] },
+      testIgnore: '*.api.spec.js',
+    },
+
+    {
+      name: 'api',
+      testMatch: '*.api.spec.js',
     },
 
     /* Test against mobile viewports. */

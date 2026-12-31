@@ -199,3 +199,12 @@ workflow runs the full suite.
 - **Running code in the browser:** `page.addInitScript` and `page.evaluate` accept a
   function plus **one** serializable argument. `browser.execute(fn, ...args)` accepts
   **multiple** (`...args`) serializable arguments.
+
+## 12. API testing
+
+- **Playwright:** The `request` fixture provides a built-in HTTP client (`APIRequestContext`).
+  API tests share the same runner, fixtures, and reports as UI tests—using a separate
+  project keeps them from multiplying across browsers. `expect(response).toBeOK()` asserts
+  2xx status codes.
+- **WebdriverIO:** No built-in API client, so API tests bring a separate HTTP library
+  (e.g., `fetch`, `axios`, `undici`) and manage their own auth/reporting wiring.

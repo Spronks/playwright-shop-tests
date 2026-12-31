@@ -111,6 +111,7 @@ The UI login tests are skipped on CI because the site puts bot verification in f
 - `npm run test:docker`: runs the suite in a container with Docker Compose
 - `npm run test:smoke`: runs only the tests tagged `@smoke`
 - `npm run test:regression`: runs only the tests tagged `@regression`
+- `npx playwright test --project=api`: runs only the API tests
 
 To see which tests a filter selects without running them, add `--list`
 (the `--` passes the flag through npm to Playwright):
@@ -129,3 +130,5 @@ npx playwright test --list --grep @smoke
 - `docs/`: notes, including [Playwright vs WebdriverIO](docs/playwright-vs-webdriverio.md)
 - `components/`: reusable UI parts that appear on several pages (the navbar), composed into pages instead of inherited
 - `tests/fixtures.js`: custom fixtures (page objects, a page logged in through the API, a cart created through the API)
+- `api/`: API client (`ShopApi`) used by the fixtures and the API tests
+- `tests/api/`: API-only tests, which run once in their own `api` project and need no browser
