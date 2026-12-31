@@ -50,27 +50,9 @@ To explore a page quickly you can run:
 `npx playwright codegen https://practicesoftwaretesting.com`,
 which shows the locator Playwright would pick for anything you click.
 
-**WebdriverIO:** $('...')` is lazy/chainable rather than an eager snapshot, and commands
+**WebdriverIO:** `$('...')` is lazy/chainable rather than an eager snapshot, and commands
 re-query/retry—but that retry is also where re-renders can land on a different element
 (e.g., "the first card" after a re-sort).
-
-Example, on a sortable product list:
-
-```javascript
-// WebdriverIO
-const card = await $('[data-test^="product-"]');
-await $('[data-test="sort"]').selectByVisibleText('Name (Z - A)'); // list re-renders
-await card.click(); // stale: the original node no longer exists
-
-// Playwright
-const card = page.getByTestId(/^product-[A-Z0-9]+$/).first();
-await page.getByTestId('sort').selectOption('name,desc');
-await card.click(); // searched now: clicks whatever is first after the re-render
-```
-
-Caveat in both tools: "whatever matches now" can still be the wrong product.
-For a specific product, read its name first and locate it by name or text,
-not by position.
 
 ## 3. Page objects
 
@@ -169,8 +151,8 @@ workflow runs the full suite.
   secrets and variables passed as environment variables to the job, artifact upload with
   `retention-days`, and lint and format steps before the tests.
 - **Retries:** GitHub sets `CI=true`. Playwright's generated config reads it out of the box
-  (`retries: process.env.CI ? 2 : 0`), which I lowered to 1. WebdriverIO retries default to 0 when omitted, so you add the `process.env.CI` check manually in `wdio.conf.js`
-  either via `specFileRetries` (returns the entire spec file in a new browser session) or framework options like `mochaOpts.retries` (reruns individual tests/scenarios in the existing session).
+  (`retries: process.env.CI ? 2 : 0`), which I lowered to 1. WebdriverIO retries default to 0 when omitted, so you add the `process.env.CI` check manually in `wdio.conf.js`.
+  From there, you can configure retries either via `specFileRetries` (reruns the entire spec file in a new browser session) or framework options like `mochaOpts.retries` (reruns individual tests/scenarios in the existing session).
 - **Artifacts:** Playwright's HTML report and traces are written by config options, so
   the workflow only uploads folders. With WebdriverIO the workflow would also depend on
   whichever reporter and screenshot hook I set up.
@@ -205,3 +187,27 @@ workflow runs the full suite.
   2xx status codes.
 - **WebdriverIO:** No built-in API client, so API tests bring a separate HTTP library
   (e.g., `fetch`, `axios`, `undici`) and manage their own auth/reporting wiring.
+
+## 13. Retrospective: what I found after building it
+
+**Faster with Playwright**
+
+- Getting started: the runner, reports, retries, parallelism and fixtures are built in, so there was little to assemble.
+- Debugging CI failures: the trace viewer's network tab explained two flaky tests (a Firefox search test and a WebKit cart call) without rerunning anything.
+- API tests in the same tool: the `request` fixture and a separate project meant no extra library or runner.
+
+**Harder or slower**
+
+- CI needs a browser install step (or an image), and in a container job Firefox needed `HOME=/root`. A WebdriverIO workflow on the stock runner avoids both.
+- Fixtures take getting used to: requesting one triggers its setup even if the test never uses it.
+- The tool is tied to its own browser builds, so real Safari and real devices are out of reach.
+
+**Not tool-specific**
+
+- The demo site's bot verification blocks the UI login on CI, and its data changes under the tests. Both would hit WebdriverIO the same way.
+- Flaky tests come from three causes (timing, data, environment), and telling them apart before changing anything is the real skill.
+
+**What I'd do differently**
+
+- Host my own copy of the app in CI, to remove the environment flakiness and the bot check.
+- Choose WebdriverIO only for native mobile, real Safari or devices, or a large existing suite.
